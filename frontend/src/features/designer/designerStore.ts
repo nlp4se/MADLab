@@ -33,6 +33,8 @@ import {
   type MADArtifact,
   type ParticipantNodeArtifact,
   type ParticipantsArtifact,
+  type RoundSpecArtifact,
+  type StopConditionArtifact,
 } from "./artifact";
 import type { FieldError } from "@/api";
 import {
@@ -72,6 +74,16 @@ import {
   type Authority,
   type Resolution,
 } from "./interactionScope";
+import {
+  addStage,
+  emptyScheduleToNull,
+  patchStage,
+  patchStop,
+  removeStage,
+  reorderStages,
+  toggleStageParticipant,
+  uniformToSchedule,
+} from "./stagesScope";
 
 /**
  * UI-only edge bends (task 11.4): canvas edge id -> offset of the edge's drag
@@ -207,6 +219,29 @@ export interface DesignerState {
   updateProtocol: (
     patch: Partial<NonNullable<InteractionArtifact["protocol"]>>,
   ) => void;
+  /* ------------------------- Stages panel (task 7.2) ------------------------ */
+  /**
+   * Toggle Uniform<->Custom scheduling (task 7.2, Req 9.8/9.9). Switching to
+   * Custom seeds `protocol.schedule` with one RoundSpec mirroring the current
+   * uniform protocol and changes no other field; switching to Uniform sets
+   * `protocol.schedule` to `null`. Writes only `interaction.protocol`.
+   */
+  setCustomSchedule: (custom: boolean) => void;
+  /** Append a stage card to `protocol.schedule` (Req 9.1). */
+  addStage: () => void;
+  /** Remove the stage card at `index` (an emptied timeline emits `null`, Req 9.10). */
+  removeStage: (index: number) => void;
+  /** Reorder stage cards = reorder rounds (Req 9.2). */
+  reorderStages: (index: number, delta: number) => void;
+  /** Patch one stage card's mechanism / participants / order / stop_hint (Req 9.3-9.6). */
+  patchStage: (index: number, patch: Partial<RoundSpecArtifact>) => void;
+  /** Toggle a participant in a stage card, sourced from the canvas node ids (Req 9.4). */
+  toggleStageParticipant: (index: number, id: string, checked: boolean) => void;
+  /**
+   * Patch `protocol.stop` (Req 9.11): clamps `min_rounds` to an integer >= 1 and
+   * seeds the schema defaults when no stop condition exists yet.
+   */
+  updateStop: (patch: Partial<StopConditionArtifact>) => void;
   /** Patch the format (syntax/content/memory + metadata signals). */
   updateFormat: (patch: Partial<FormatArtifact>) => void;
   /** Patch the agreement (authority/resolution/params/output_schema). */
@@ -570,6 +605,43 @@ export const useDesignerStore = create<DesignerState>((set, get) => ({
     });
   },
 
+  setCustomSchedule: (custom) => {
+    const state = get();
+    if (!state.artifact) return;
+    const protocol = state.artifact.interaction.protocol;
+    // Idempotent: don't disturb an already-custom (or already-uniform) protocol.
+    const isCustom = Array.isArray(protocol?.schedule) && protocol.schedule.length > 0;
+    if (custom === isCustom) return;
+    // Custom seeds one mirroring RoundSpec; Uniform resets to null. Only
+    // `schedule` changes — no other field is touched (Req 9.8/9.9).
+    get().updateProtocol({ schedule: custom ? uniformToSchedule(protocol) : null });
+  },
+
+  addStage: () => writeSchedule(get, (schedule) => addStage(schedule)),
+
+  removeStage: (index) => writeSchedule(get, (schedule) => removeStage(schedule, index)),
+
+  reorderStages: (index, delta) =>
+    writeSchedule(get, (schedule) => reorderStages(schedule, index, delta)),
+
+  patchStage: (index, patch) =>
+    writeSchedule(get, (schedule) => patchStage(schedule, index, patch)),
+
+  toggleStageParticipant: (index, id, checked) =>
+    writeSchedule(get, (schedule, declaration) => {
+      const spec = schedule[index];
+      if (!spec) return schedule;
+      const next = toggleStageParticipant(spec, id, checked, declaration);
+      return patchStage(schedule, index, next);
+    }),
+
+  updateStop: (patch) => {
+    const state = get();
+    if (!state.artifact) return;
+    const stop = state.artifact.interaction.protocol?.stop;
+    get().updateProtocol({ stop: patchStop(stop, patch) });
+  },
+
   updateFormat: (patch) => {
     const state = get();
     if (!state.artifact) return;
@@ -898,6 +970,29 @@ function withEdges(artifact: MADArtifact, edges: EdgeArtifact[]): MADArtifact {
       topology: { ...artifact.interaction.topology, edges },
     },
   };
+}
+
+/* -------------------------- Stages panel (task 7.2) -------------------------- */
+
+/**
+ * Apply `fn` to the current `protocol.schedule` (treated as `[]` when null) and
+ * write the result back through `updateProtocol`, normalizing an emptied
+ * timeline to `null` (Req 9.10). `fn` receives the canvas node ids in
+ * declaration order so participant edits stay ordered. Writes ONLY
+ * `interaction.protocol.schedule` (Req 9.12) — the canvas, edges, participant
+ * definitions, and `UiLayout` are untouched.
+ */
+function writeSchedule(
+  get: () => DesignerState,
+  fn: (schedule: RoundSpecArtifact[], declaration: string[]) => RoundSpecArtifact[],
+): void {
+  const state = get();
+  if (!state.artifact) return;
+  const current = state.artifact.interaction.protocol?.schedule;
+  const schedule = Array.isArray(current) ? current : [];
+  const declaration = state.artifact.participants.nodes.map((n) => n.id);
+  const next = emptyScheduleToNull(fn(schedule, declaration));
+  get().updateProtocol({ schedule: next });
 }
 
 /* ------------------------ persisted layout (task 11.4) ------------------------ */

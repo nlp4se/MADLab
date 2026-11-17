@@ -1,0 +1,509 @@
+{
+  "pbtResults": {
+    "2.7 Write property test for round-index integrity": {
+      "status": "passed",
+      "lastRunTimestamp": 1793873564228
+    },
+    "2.6 Write property test for round count matching the schedule": {
+      "status": "passed",
+      "lastRunTimestamp": 1793873564462
+    },
+    "2.8 Write property test for step invariants": {
+      "status": "passed",
+      "lastRunTimestamp": 1793873676235
+    },
+    "2.10 Write property test for participant containment": {
+      "status": "passed",
+      "lastRunTimestamp": 1793873689934
+    },
+    "2.11 Write property test for scheduler purity": {
+      "status": "passed",
+      "lastRunTimestamp": 1793873803107
+    },
+    "4.3 Write property test for the early-stop floor": {
+      "status": "passed",
+      "lastRunTimestamp": 1793874141652
+    }
+  },
+  "executionHistory": {
+    "1.1 Define `RoundSpec` and `StopCondition` models and extend `Protocol`": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873074218
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873081584
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873138712
+      }
+    ],
+    "1.2 Add MADConfig cross-field validators for schedule and stop": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873074288
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873142002
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873273547
+      }
+    ],
+    "1.3 Write unit tests for the schema models and validators": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873074351
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873142923
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873274266
+      }
+    ],
+    "2.1 Add `_expand_round_spec` and branch `schedule` on `protocol.schedule`": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873074408
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873280291
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873368946
+      }
+    ],
+    "2.2 Make `schedule_by_round` group the scheduled plan by RoundSpec": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873074474
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873373367
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873428546
+      }
+    ],
+    "2.3 Write unit tests for the uniform path byte-identity": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873074538
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873432312
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873608842
+      }
+    ],
+    "2.4 Write unit tests for the scheduled path scenarios": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873074587
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873433711
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873609826
+      }
+    ],
+    "2.5 Write property test for backward-compatibility identity": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873074637
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873435121
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873611236
+      }
+    ],
+    "2.6 Write property test for round count matching the schedule": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873074700
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873436011
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873612182
+      }
+    ],
+    "2.7 Write property test for round-index integrity": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873074782
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873437004
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873613294
+      }
+    ],
+    "2.8 Write property test for step invariants": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873074840
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873616877
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873818876
+      }
+    ],
+    "2.9 Write property test for reference soundness": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873074897
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873617834
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873817446
+      }
+    ],
+    "2.10 Write property test for participant containment": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873074939
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873618806
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873819780
+      }
+    ],
+    "2.11 Write property test for scheduler purity": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873074988
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873619855
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873820808
+      }
+    ],
+    "3. Checkpoint - Ensure schema and scheduler tests pass": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873075037
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873889995
+      }
+    ],
+    "4.1 Replace the consensus-only stop gate with `_should_stop_after_round`": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873075085
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873890713
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874000937
+      }
+    ],
+    "4.2 Write unit tests for the stop-condition evaluator": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873075134
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874004480
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874673450
+      }
+    ],
+    "4.3 Write property test for the early-stop floor": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873075188
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874005880
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874674789
+      }
+    ],
+    "4.4 Write property test for consensus-default equivalence": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873075233
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874006798
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874675747
+      }
+    ],
+    "5.1 Write an end-to-end integration test with a MockModelClient": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873075282
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874008256
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874672477
+      }
+    ],
+    "5.2 Write a persistence round-trip test proving no migration is needed": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873075334
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874009141
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874676984
+      }
+    ],
+    "6. Checkpoint - Ensure all backend tests pass": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873075379
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874737684
+      }
+    ],
+    "7.1 Discover the designer conventions and schedule/stop state wiring": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873075421
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874738462
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874873759
+      }
+    ],
+    "7.2 Implement the Stages panel store/model for schedule and stop": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873075472
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874876714
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793875206640
+      }
+    ],
+    "7.3 Implement the Stages panel UI and wire it into the designer": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873075522
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793875209718
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793875352220
+      }
+    ],
+    "7.4 Write front-end tests for the Stages panel": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873075578
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793875355117
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793875603392
+      }
+    ],
+    "8. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873075629
+      },
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793875674806
+      }
+    ],
+    "1. Add `RoundSpec` and `StopCondition` schema models with optional `Protocol` fields": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873274376
+      }
+    ],
+    "2. Extend the pure scheduler to honor `protocol.schedule`": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793873820907
+      }
+    ],
+    "4. Generalize orchestrator early termination into a StopCondition evaluator": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874675834
+      }
+    ],
+    "5. Integration and persistence verification": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793874677086
+      }
+    ],
+    "7. Add the Stages timeline panel to the Visual Designer": [
+      {
+        "executionId": "076c1a92-43a6-4a60-aba1-15b0c7cbc092",
+        "chatSessionId": "sess_9a2ad16c-bd90-4dbb-b869-dc2e3187fbca",
+        "timestamp": 1793875603536
+      }
+    ]
+  }
+}

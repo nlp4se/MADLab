@@ -42,6 +42,7 @@ import {
   TaxonomyMultiSelect,
   TaxonomySelect,
 } from "./fields";
+import { StagesPanel } from "./StagesPanel";
 
 /**
  * Debate-level Interaction settings (Req 2.*, 7.4; scope rule of task 11.7).
@@ -64,6 +65,7 @@ export function InteractionPanel() {
     <div className="space-y-6">
       <TopologySection artifact={artifact} />
       <ProtocolSection artifact={artifact} />
+      <StagesPanel />
       <FormatSection artifact={artifact} />
     </div>
   );

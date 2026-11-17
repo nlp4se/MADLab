@@ -105,12 +105,44 @@ export interface PhaseArtifact {
   participants: string[];
 }
 
+/**
+ * One round of a non-uniform schedule (mirrors the backend `RoundSpec`). Unlike
+ * {@link ProtocolArtifact}, `mechanism` is restricted to sequential /
+ * simultaneous (no hybrid) and `ordering` to fixed / randomized (no coordinator).
+ */
+export interface RoundSpecArtifact {
+  mechanism?: "sequential" | "simultaneous";
+  ordering?: "fixed" | "randomized";
+  /** Participant ids acting in this round; empty = every participant. */
+  participants?: string[];
+  /** Explicit intra-round order; empty = the participant list's order. */
+  order?: string[];
+  /** Hint that this round may early-finalize. */
+  stop_hint?: boolean;
+  /** Optional UI label. */
+  label?: string | null;
+}
+
+/** Early-termination policy for a scheduled debate (mirrors `StopCondition`). */
+export interface StopConditionArtifact {
+  mode?: "never" | "consensus" | "authority_finalize";
+  /** Earliest round an early stop may apply; integer >= 1. */
+  min_rounds?: number;
+}
+
 export interface ProtocolArtifact {
   mechanism?: "sequential" | "simultaneous" | "hybrid";
   max_rounds?: number;
   ordering?: "fixed" | "randomized" | "coordinator";
   order?: string[];
   phases?: PhaseArtifact[] | null;
+  /**
+   * Optional per-round schedule (additive). `null` / absent = the classic
+   * uniform rounds; a non-empty list = one `RoundSpec` per round.
+   */
+  schedule?: RoundSpecArtifact[] | null;
+  /** Optional early-termination policy; `null` / absent = engine default. */
+  stop?: StopConditionArtifact | null;
 }
 
 export interface ContentSpecArtifact {

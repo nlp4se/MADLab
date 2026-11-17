@@ -30,6 +30,7 @@ import {
   type TopologyArtifact,
 } from "./artifact";
 import { isJudgeOnly } from "./ioNodes";
+import { pruneScheduleRef } from "./stagesScope";
 import { buildTopologyEdges, fullyConnected, topologyLabel } from "./topology";
 
 /* -------------------------------- topology -------------------------------- */
@@ -305,9 +306,11 @@ export function togglePhaseParticipant(
 }
 
 /**
- * Drop a removed node from `protocol.order` and every phase. A phase whose
- * participants were ONLY that node is dropped too (empty would mean "every
- * participant", silently changing what the phase does).
+ * Drop a removed node from `protocol.order`, every phase, and every stage card
+ * of `protocol.schedule`. A phase whose participants were ONLY that node is
+ * dropped too (empty would mean "every participant", silently changing what the
+ * phase does); schedule cards, in contrast, are RETAINED when they empty out
+ * (Req 9.13) via {@link pruneScheduleRef}.
  */
 export function pruneProtocolRef(protocol: ProtocolArtifact, id: string): ProtocolArtifact {
   const next: ProtocolArtifact = {
@@ -318,6 +321,9 @@ export function pruneProtocolRef(protocol: ProtocolArtifact, id: string): Protoc
     next.phases = protocol.phases
       .filter((p) => !(p.participants.length > 0 && p.participants.every((ref) => ref === id)))
       .map((p) => ({ ...p, participants: p.participants.filter((ref) => ref !== id) }));
+  }
+  if (Array.isArray(protocol.schedule)) {
+    next.schedule = pruneScheduleRef(protocol.schedule, id) ?? null;
   }
   return next;
 }
