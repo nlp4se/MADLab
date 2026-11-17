@@ -53,7 +53,7 @@ from mad.errors import ExecutionError, MADError, error_summary
 from mad.input.template import resolve_template
 from mad.providers.base import Message, ModelResponse
 from mad.providers.registry import ProviderRegistry
-from mad.taxonomy.schema import Agreement, MADConfig, ParticipantNode
+from mad.taxonomy.schema import MADConfig, ParticipantNode
 
 # A sleep hook, injectable so tests do not actually wait during backoff.
 SleepFn = Callable[[float], None]
@@ -232,9 +232,9 @@ def _run_rounds_and_agreement(
             )
             step_index += 1
 
-        # Early consensus stop: resolve the round's debater outputs and break if
-        # a consensus-style agreement has confidently settled.
-        if _should_stop_after_round(config.agreement, transcript, config):
+        # Early stop: consult the configured StopCondition (or the legacy
+        # consensus probe when ``stop`` is unset) over the round just executed.
+        if _should_stop_after_round(config, round_index, transcript):
             break
 
     transcript.rounds = executed_rounds
@@ -498,26 +498,69 @@ def _resolve_final_agreement(
 
 
 def _should_stop_after_round(
-    agreement: Agreement,
+    config: MADConfig,
+    round_index: int,
     transcript: Transcript,
-    config: Optional[MADConfig] = None,
 ) -> bool:
-    """Decide whether a consensus-style agreement has settled early.
+    """Decide whether the debate may finalize early after ``round_index``.
 
-    Only consensus-style resolutions trigger an early stop (see
-    :data:`_CONSENSUS_STOP_RESOLUTIONS`): resolving the current round's debater
-    outputs yields a confident (``undecided == False``) decision. Vote/score
-    resolutions always decide, so they never short-circuit here — they run the
-    full planned horizon and resolve once at the end.
+    Consults ``config.interaction.protocol.stop`` (a :class:`StopCondition`),
+    generalizing the legacy consensus-only early stop into three modes:
 
-    When the config sets ``interaction.topology.exit_nodes`` the probe uses the
-    same exit-filtered set as the final resolution (:func:`_debater_outputs`);
-    with ``exit_nodes`` unset it probes every latest-round output (unchanged
-    legacy behaviour).
+    * The ``min_rounds`` floor always wins: with ``round_index + 1 <
+      stop.min_rounds`` the round is too early and the probe returns ``False``
+      (Req 5.1).
+    * ``mode == "never"`` never stops early; the full planned horizon runs
+      (Req 5.2).
+    * ``mode == "consensus"`` (the default) probes the round's debater outputs
+      via :func:`resolve_agreement` and stops iff the decision is confident
+      (``undecided == False``) — the current consensus probe, honoring
+      ``exit_nodes`` as before (Req 5.3).
+    * ``mode == "authority_finalize"`` stops iff the round's deciding
+      judge/moderator output resolves confidently *or* emits an explicit
+      finalize signal (structured ``finalize: true``) (Req 5.4, 5.5).
+
+    When ``stop`` is ``None`` the legacy behaviour is preserved exactly: an
+    agreement whose ``resolution == "consensus"`` uses the consensus probe; any
+    other resolution never stops early (Req 5.6).
+
+    The probe never aborts the loop: any exception is swallowed and treated as
+    "do not stop" (Req 6.3 / 8.1). It reuses :func:`resolve_agreement` for the
+    decision and reimplements no agreement logic.
     """
-    if agreement.resolution not in _CONSENSUS_STOP_RESOLUTIONS:
+    stop = config.interaction.protocol.stop
+
+    # Legacy compatibility: no StopCondition configured. Only a consensus-style
+    # agreement stops early; everything else runs the full horizon.
+    if stop is None:
+        if config.agreement.resolution not in _CONSENSUS_STOP_RESOLUTIONS:
+            return False
+        return _consensus_probe(config, transcript)
+
+    # Respect the earliest-round floor (round_index is 0-based).
+    if round_index + 1 < stop.min_rounds:
         return False
-    if config is not None and config.interaction.topology.exit_nodes is not None:
+
+    if stop.mode == "never":
+        return False
+    if stop.mode == "consensus":
+        return _consensus_probe(config, transcript)
+    if stop.mode == "authority_finalize":
+        return _authority_finalize_probe(config, transcript)
+    return False
+
+
+def _consensus_probe(config: MADConfig, transcript: Transcript) -> bool:
+    """Stop iff the round's debater outputs resolve to a confident decision.
+
+    Resolves the current round's debater outputs with the configured agreement
+    and stops when the result is not ``undecided``. When
+    ``interaction.topology.exit_nodes`` is set, the probe uses the same
+    exit-filtered set as the final resolution (:func:`_debater_outputs`); with
+    ``exit_nodes`` unset it probes every latest-round output (legacy
+    behaviour). Any probe exception is swallowed (do not stop).
+    """
+    if config.interaction.topology.exit_nodes is not None:
         outputs = _debater_outputs(transcript, config)
     else:
         outputs = [
@@ -526,10 +569,49 @@ def _should_stop_after_round(
     if not outputs:
         return False
     try:
-        result = resolve_agreement(agreement, outputs)
+        result = resolve_agreement(config.agreement, outputs)
     except Exception:  # noqa: BLE001 - never let a probe abort the loop.
         return False
     return not result.undecided
+
+
+def _authority_finalize_probe(config: MADConfig, transcript: Transcript) -> bool:
+    """Stop iff the round's deciding judge/moderator finalizes.
+
+    Two independent signals finalize the debate, checked over the latest
+    round's messages authored by the deciding judge/moderator node
+    (:func:`_deciding_judge`, falling back to the first ``moderator`` node):
+
+    * an explicit finalize signal — a structured output carrying ``finalize``
+      truthy; or
+    * a confident resolution — :func:`resolve_agreement` over that authority's
+      output yields ``undecided == False``.
+
+    Any probe exception is swallowed and treated as "do not stop" (Req 8.1).
+    """
+    try:
+        authority = _deciding_judge(config) or _first_role_node(config, "moderator")
+        if authority is None:
+            return False
+        authority_messages = [
+            m
+            for m in transcript.latest_round_outputs()
+            if m.node_id == authority.id
+        ]
+        if not authority_messages:
+            return False
+
+        # Explicit finalize signal in the structured output.
+        for message in authority_messages:
+            if message.structured and message.structured.get("finalize"):
+                return True
+
+        # Confident resolution over the authority's own output.
+        outputs = [_message_to_output(m) for m in authority_messages]
+        result = resolve_agreement(config.agreement, outputs)
+        return not result.undecided
+    except Exception:  # noqa: BLE001 - never let a probe abort the loop.
+        return False
 
 
 def _debater_outputs(

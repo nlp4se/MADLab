@@ -200,6 +200,40 @@ class Phase(_Base):
     participants: list[str] = Field(default_factory=list)
 
 
+class RoundSpec(_Base):
+    """Per-round activation spec for an optional, additive schedule.
+
+    One ``RoundSpec`` describes a single round of a non-uniform debate: which
+    participants act (``participants``, empty = all DebateGraph nodes), how they
+    are ordered (``ordering`` + explicit ``order``), the activation mechanism
+    (``mechanism``), an optional early-finalize hint (``stop_hint``), and an
+    optional UI ``label``. Unlike :class:`Protocol`, ``mechanism`` is restricted
+    to ``sequential`` / ``simultaneous`` (no ``hybrid``) and ``ordering`` to
+    ``fixed`` / ``randomized`` (no ``coordinator``).
+    """
+
+    mechanism: Literal["sequential", "simultaneous"] = "sequential"
+    ordering: Literal["fixed", "randomized"] = "fixed"
+    participants: list[str] = Field(default_factory=list)
+    order: list[str] = Field(default_factory=list)
+    stop_hint: bool = False
+    label: Optional[str] = None
+
+
+class StopCondition(_Base):
+    """Early-termination policy for a scheduled debate.
+
+    ``mode`` selects when a debate may finalize early: ``never`` runs to the
+    planned horizon, ``consensus`` stops on a confident consensus decision, and
+    ``authority_finalize`` stops on a deciding judge/moderator finalize.
+    ``min_rounds`` is the floor (at least ``1``) below which no early stop
+    applies.
+    """
+
+    mode: Literal["never", "consensus", "authority_finalize"] = "consensus"
+    min_rounds: int = Field(default=1, ge=1)
+
+
 class Protocol(_Base):
     """Temporal edge activation ``E(t)``: turn-taking and ordering."""
 
@@ -208,6 +242,8 @@ class Protocol(_Base):
     ordering: Literal["fixed", "randomized", "coordinator"] = "fixed"
     order: list[str] = Field(default_factory=list)
     phases: Optional[list[Phase]] = None
+    schedule: Optional[list[RoundSpec]] = None
+    stop: Optional[StopCondition] = None
 
 
 class ContentSpec(_Base):
@@ -463,6 +499,84 @@ class MADConfig(_Base):
         return self
 
     @model_validator(mode="after")
+    def _check_schedule_refs(self) -> "MADConfig":
+        """Validate the optional per-round ``Protocol.schedule``.
+
+        Mirrors :meth:`_check_order_and_phase_refs` / :meth:`_check_io_nodes`:
+
+        * ``schedule`` set to an empty list is rejected (``null`` is the way to
+          request classic/uniform rounds).
+        * every ``RoundSpec.participants`` / ``RoundSpec.order`` entry must
+          reference an existing participant node id.
+        * a non-empty ``RoundSpec.order`` must be a subset/permutation of that
+          round's effective participant set (empty ``participants`` = all nodes).
+        """
+        schedule = self.interaction.protocol.schedule
+        if schedule is None:
+            return self
+        if len(schedule) == 0:
+            raise ValueError(
+                "interaction.protocol.schedule must be non-empty when set; use "
+                "null to denote uniform (classic) rounds"
+            )
+        node_ids = {n.id for n in self.participants.nodes}
+        all_node_order = [n.id for n in self.participants.nodes]
+        for i, spec in enumerate(schedule):
+            for ref in spec.participants:
+                if ref not in node_ids:
+                    raise ValueError(
+                        f"schedule stage {i} participant '{ref}' does not "
+                        f"reference an existing participant node"
+                    )
+            for ref in spec.order:
+                if ref not in node_ids:
+                    raise ValueError(
+                        f"schedule stage {i} order entry '{ref}' does not "
+                        f"reference an existing participant node"
+                    )
+            if spec.order:
+                effective = list(spec.participants) if spec.participants else all_node_order
+                effective_set = set(effective)
+                missing = [ref for ref in spec.order if ref not in effective_set]
+                if missing:
+                    raise ValueError(
+                        f"schedule stage {i} order must be a subset/permutation "
+                        f"of that round's effective participant set; ids not in "
+                        f"the effective participant set: {missing}"
+                    )
+        return self
+
+    @model_validator(mode="after")
+    def _check_stop_min_rounds(self) -> "MADConfig":
+        """Validate ``Protocol.stop.min_rounds`` against the planned horizon.
+
+        When a ``schedule`` is present, ``min_rounds`` must not exceed the number
+        of stages. When ``schedule`` is ``None`` (uniform rounds), ``min_rounds``
+        must lie in ``1..max_rounds`` inclusive. ``stop`` may be ``None``; only
+        apply these checks when it is present (``min_rounds >= 1`` is already
+        enforced by the field constraint).
+        """
+        protocol = self.interaction.protocol
+        stop = protocol.stop
+        if stop is None:
+            return self
+        if protocol.schedule is not None:
+            stage_count = len(protocol.schedule)
+            if stop.min_rounds > stage_count:
+                raise ValueError(
+                    f"stop.min_rounds ({stop.min_rounds}) must not exceed the "
+                    f"number of schedule stages ({stage_count})"
+                )
+        else:
+            if stop.min_rounds > protocol.max_rounds:
+                raise ValueError(
+                    f"stop.min_rounds ({stop.min_rounds}) must be in the range "
+                    f"1..max_rounds ({protocol.max_rounds}) inclusive when "
+                    f"schedule is null"
+                )
+        return self
+
+    @model_validator(mode="after")
     def _check_resolution_params(self) -> "MADConfig":
         if (
             self.agreement.resolution in {"weighted_vote", "scoring"}
@@ -581,6 +695,8 @@ __all__ = [
     "Edge",
     "Topology",
     "Phase",
+    "RoundSpec",
+    "StopCondition",
     "Protocol",
     "ContentSpec",
     "Format",

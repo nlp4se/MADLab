@@ -84,7 +84,7 @@ from typing import Literal, Optional
 
 from mad.engine.graph import DebateGraph
 from mad.errors import UnderDevelopment
-from mad.taxonomy.schema import Protocol
+from mad.taxonomy.schema import Protocol, RoundSpec
 
 Mode = Literal["sequential", "simultaneous"]
 
@@ -152,6 +152,11 @@ def schedule(
     participant_ids = list(nodes) if nodes is not None else graph.nodes()
     _validate_known(participant_ids, graph, context="participant node")
 
+    # --- New: optional per-round schedule takes precedence when present. ---
+    if protocol.schedule is not None:
+        return _schedule_scheduled(protocol, graph, participant_ids, seed=seed)
+
+    # --- Unchanged: existing uniform mechanism dispatch. ---
     mechanism = protocol.mechanism
     if mechanism == "sequential":
         return _schedule_sequential(protocol, graph, participant_ids, seed=seed)
@@ -172,13 +177,22 @@ def schedule_by_round(
 ) -> list[list[ActivationStep]]:
     """Like :func:`schedule`, but grouped into one list of steps per round.
 
-    Returns a list of length ``protocol.max_rounds`` where element ``i`` holds
-    every :class:`ActivationStep` with ``round_index == i``, in order. This is
-    the convenient shape for an orchestrator that runs round-by-round and may
-    stop early on consensus (just ``break`` between rounds).
+    Returns a list with one group per planned round, where element ``i`` holds
+    every :class:`ActivationStep` with ``round_index == i``, in order. The group
+    count depends on the protocol: when ``protocol.schedule`` is set there is one
+    group per :class:`~mad.taxonomy.schema.RoundSpec`
+    (``len(protocol.schedule)``); otherwise there are exactly
+    ``protocol.max_rounds`` groups (the uniform path, unchanged). This is the
+    convenient shape for an orchestrator that runs round-by-round and may stop
+    early on consensus (just ``break`` between rounds).
     """
     plan = schedule(protocol, graph, nodes, seed=seed)
-    grouped: list[list[ActivationStep]] = [[] for _ in range(protocol.max_rounds)]
+    round_count = (
+        len(protocol.schedule)
+        if protocol.schedule is not None
+        else protocol.max_rounds
+    )
+    grouped: list[list[ActivationStep]] = [[] for _ in range(round_count)]
     for step in plan:
         grouped[step.round_index].append(step)
     return grouped
@@ -295,6 +309,86 @@ def _schedule_hybrid(
                     )
                 )
     return plan
+
+
+def _schedule_scheduled(
+    protocol: Protocol,
+    graph: DebateGraph,
+    participant_ids: list[str],
+    *,
+    seed: Optional[int],
+) -> list[ActivationStep]:
+    """Expand an explicit per-round ``protocol.schedule`` into a flat plan.
+
+    One group of steps per :class:`~mad.taxonomy.schema.RoundSpec`, in schedule
+    order, with strictly increasing ``round_index``. A single RNG is seeded once
+    at the top and shared across rounds (mirroring ``_schedule_sequential``'s
+    randomized path) so the whole plan is reproducible given the seed. Every
+    ``RoundSpec``'s participant/order refs are validated against the graph before
+    expansion. Pure: no model calls, no mutation of ``protocol`` / ``graph``.
+    """
+    rng = random.Random(seed)
+    plan: list[ActivationStep] = []
+    for round_index, spec in enumerate(protocol.schedule or []):
+        _validate_known(
+            spec.participants,
+            graph,
+            context=f"schedule stage {round_index} participant",
+        )
+        _validate_known(
+            spec.order,
+            graph,
+            context=f"schedule stage {round_index} order entry",
+        )
+        plan.extend(
+            _expand_round_spec(spec, graph, round_index, participant_ids, rng)
+        )
+    return plan
+
+
+def _expand_round_spec(
+    spec: RoundSpec,
+    graph: DebateGraph,
+    round_index: int,
+    default_ids: list[str],
+    rng: random.Random,
+) -> list[ActivationStep]:
+    """Expand a single :class:`RoundSpec` into that round's activation steps.
+
+    Resolves the round's participant universe (``spec.participants`` when
+    non-empty, else ``default_ids``) and its activation order:
+
+    * ``randomized`` — a seeded shuffle of a *copy* of the participant list
+      (the shared ``rng`` is advanced, keeping the plan reproducible).
+    * ``fixed`` — ``spec.order`` when non-empty, else the participant list in
+      declaration order.
+
+    Then emits steps per ``spec.mechanism``: ``sequential`` yields one
+    ``ActivationStep`` per participant (``mode="sequential"``); ``simultaneous``
+    yields a single ``ActivationStep`` with all participants
+    (``mode="simultaneous"``). Every step carries ``round_index``. Pure: reads
+    the inputs and returns new steps without mutating them (``graph`` is accepted
+    for signature symmetry with the other expanders).
+    """
+    participants = list(spec.participants) if spec.participants else list(default_ids)
+
+    if spec.ordering == "randomized":
+        order = list(participants)
+        rng.shuffle(order)
+    else:  # "fixed"
+        order = list(spec.order) if spec.order else list(participants)
+
+    if spec.mechanism == "sequential":
+        return [
+            ActivationStep(round_index=round_index, active=(node_id,), mode="sequential")
+            for node_id in order
+        ]
+    # "simultaneous"
+    return [
+        ActivationStep(
+            round_index=round_index, active=tuple(order), mode="simultaneous"
+        )
+    ]
 
 
 # ---------------------------------------------------------------------------
